@@ -1,0 +1,7 @@
+data/
+outputs/checkpoints/
+outputs/logs/
+outputs/predictions/
+__pycache__/
+*.pyc
+.pytest_cache/
