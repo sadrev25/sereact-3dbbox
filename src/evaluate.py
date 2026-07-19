@@ -5,8 +5,7 @@ Runs the best trained checkpoint on the held-out TEST set (20 scenes,
 never used in training or validation) and reports final metrics,
 including per-object 3D IoU.
 
-Run with:
-    python3 -m src.evaluate
+
 """
 
 import os

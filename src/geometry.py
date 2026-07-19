@@ -3,7 +3,7 @@ geometry.py
 -----------
 Pure geometric utilities for 3D oriented bounding boxes.
 
-This module is deliberately framework-agnostic (numpy only, no torch) and
+This module is deliberately framework-agnostic (build by numpy only, no torch) and
 has no dependency on the dataset or model code, so the math can be unit-
 tested in complete isolation from training. If corner ordering or rotation
 conventions are wrong here, everything downstream (loss, metrics,
@@ -164,7 +164,7 @@ def box_to_corners(center: np.ndarray, dims: np.ndarray, rot: np.ndarray) -> np.
 
 def rotation_6d_to_matrix(rot_6d: np.ndarray) -> np.ndarray:
     """
-    Convert a 6D continuous rotation representation (Zhou et al., 2019)
+    Convert a 6D continuous rotation representation (refernced by reserach paper)
     into a valid 3x3 orthonormal rotation matrix via Gram-Schmidt.
 
     This is the representation the MODEL predicts (a plain 6-vector, no

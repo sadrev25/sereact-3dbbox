@@ -1,4 +1,28 @@
 # 3D Bounding Box Prediction - My Approach
+## TL;DR
+
+Point cloud based model (PointNet style encoder) predicting 3D bounding boxes (center, dimensions, rotation) from masked object points. Full pipeline: preprocessing, dataset loading, training, evaluation, visualization, ONNX export.
+
+**Results (214 held out test objects, never seen in training):**
+
+| Metric | Mean | Median |
+|---|---|---|
+| Center error | 3.1cm | 2.1cm |
+| Dimension error | 4.5cm | 4.0cm |
+| Rotation error | 107.4 deg | 110.9 deg |
+| 3D IoU | 0.271 | 0.259 |
+
+Center and size prediction work well. Rotation is the clear weak point.
+
+**What actually worked:** centering each object's points around their own centroid before the model sees them, instead of using raw absolute positions. Cut center error by two thirds and roughly tripled 3D IoU.
+
+**What I tried for rotation that didn't work, and why that's still useful:** a more geometrically exact loss (geodesic distance) made it slightly worse, not better. Giving the model color in addition to position also made it slightly worse. Bucketing test objects by how cube shaped they are and checking rotation error per bucket showed almost no correlation (-0.04), ruling out symmetry ambiguity as the main cause too. Together these point toward the difficulty being fairly fundamental to the task given the data and time available, not something fixable by one specific change.
+
+**What I'd try next with more time:** farthest point sampling instead of random sampling, and a loss that allows symmetric objects more than one valid rotation instead of forcing one fixed answer.
+
+Full reasoning, code walkthrough, and all experiments below.
+
+---
 
 ## How I understood the problem
 
@@ -42,7 +66,7 @@ Concretely, a small shared MLP takes each point from 3 numbers up to 256, the sa
 
 ## The centroid thing, my biggest actual improvement
 
-After my first real training run, center and dimension prediction were learning fine, but rotation got stuck around 106 to 110 degrees of error, barely better than guessing randomly, which averages around 126 degrees. My first thought was maybe a lot of objects are near cubic, since a cube looks the same after certain rotations, so there'd genuinely be no single right answer. I checked this directly. Only 5.9% of objects were close to cube shaped, so that couldn't be the main reason.
+After my first real training run, center and dimension prediction were learning fine, but rotation got stuck around 106 to 110 degrees of error, barely better than guessing randomly, which averages around 126 degrees. My first thought was maybe a lot of objects are near cubic, since a cube looks the same after certain rotations, so there'd genuinely be no single right answer. I checked this directly, and only 5.9% of objects were close to cube shaped, so that alone couldn't be the main reason. To check more carefully, I later grouped the held out test objects by how cube like they were and looked at rotation error per group. If symmetry were driving the plateau, near cubic objects should show clearly higher error. They didn't: 107.4 degrees mean for clearly elongated objects, 104.2 for medium, 110.1 for near cubic, and a correlation of -0.04 between cubeness and rotation error, essentially none. That's fairly decisive evidence that object symmetry isn't the explanation, rotation error is roughly uniformly hard across shapes, which points toward something more fundamental in the regression task itself rather than a subset of genuinely ambiguous objects dragging the average up.
 
 Thinking about it more, I realized the raw points I was feeding the model still carried each object's actual position in the room baked into every coordinate, mixed in with its shape. Rotation should only depend on shape, not on where in the room the object happens to sit. I figured this was making the model's job harder than it needed to be, since it had to somehow ignore position while trying to read shape, every single time.
 
@@ -87,7 +111,16 @@ Dimension error: 4.5cm mean, 4.0cm median
 Rotation error: 107.4 degrees mean, 110.9 median
 3D IoU: 0.271 mean, 0.259 median
 
+These numbers come from outputs/logs/test_results.json, produced by running evaluate.py against outputs/checkpoints/best_model.pt, the final submitted model. Full per-epoch training history is in outputs/logs/train_log.jsonl. For comparison, outputs/checkpoints/best_model_v1_no_centering.pt and best_model_v2_centering.pt are the two checkpoints referenced in the centroid centering experiment above, kept so that result can be reproduced directly rather than just taken on faith.
+
+
 I also made side by side visualizations, predicted box in red, ground truth in green, drawn over the object's actual points. Looking at them confirms what the numbers say. Position and size line up well, but the boxes are visibly twisted relative to each other in orientation. Seeing it visually made the rotation problem a lot more real to me than the number alone did.
+
+Two examples below, ground truth in green, prediction in red, drawn over the object's real points. Position and size line up closely in both; orientation is visibly off in both, which is the rotation limitation described above made concrete rather than just a number.
+
+![Example 1](outputs/predictions_v2_centering/example_02_889a9fb6_obj6.png)
+
+![Example 2](outputs/predictions_v2_centering/example_04_a0818baa_obj11.png)
 
 ## What's still weak, and what I'd try next with more time
 
@@ -96,3 +129,4 @@ Rotation is the clear soft spot here. I tried two genuinely different fixes, a m
 ## One more thing I did, ONNX export
 
 I exported the final trained model to ONNX format and checked it gives the exact same output as the original PyTorch model. I tested this at a different batch size than the one I used for export, just to make sure it actually works for any batch size and not just the one I happened to test with. The numbers matched to about 5 decimal places, well within normal floating point differences between two runtimes, not a real discrepancy.
+

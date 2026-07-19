@@ -6,8 +6,7 @@ that correlate with anything? Near-cubic objects have genuine rotation
 ambiguity (multiple valid rotations look identical), which could explain
 the rotation-error plateau independent of any model/training issue.
 
-Run with:
-    python3 -m src.inspect_rotation_consistency
+
 """
 
 import os

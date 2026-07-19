@@ -1,19 +1,4 @@
-"""
-export_onnx.py
 
-Exports the trained BBoxNet checkpoint to ONNX format, then verifies
-correctness by running the same input through both PyTorch and ONNX
-Runtime and comparing outputs numerically.
-
-Why this matters: the .onnx file is a self-contained, framework-agnostic
-model file -- runnable via ONNX Runtime, TensorRT, or other deployment
-tools without needing this repo's Python source or even PyTorch
-installed. Useful for anyone wanting to deploy the trained model
-(e.g. on a robot's onboard compute) without the full training codebase.
-
-Run with:
-    python3 -m src.export_onnx
-"""
 
 import torch
 import numpy as np
