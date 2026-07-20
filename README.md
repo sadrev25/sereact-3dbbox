@@ -24,7 +24,12 @@ Full reasoning, code walkthrough, and all experiments below.
 
 ---
 
+
+![Pipeline architecture](docs/architecture_diagram.svg)
+
+
 ## How I understood the problem
+
 
 When I first opened the dataset I had four things per scene: an RGB image, a point cloud, an instance mask, and ground truth 3D boxes given as 8 corner points. Before writing any code I sat with this for a bit and thought about what it actually represents. Sereact works on robotic bin and shelf picking, so I read this as a simulation of their real problem. A camera looks into a bin, and for every object it needs to know where it is, how big it is, and which way it's facing, so a robot arm can actually plan a grasp. The mask already tells me which pixels belong to which object, so detection is solved for me. My actual job is: given one object's segmented points, estimate its true 3D box.
 
@@ -63,6 +68,7 @@ For every object I kept, preprocessing does this: pull its points out using the 
 Each object comes in as a scattered, unordered set of 3D points. No fixed grid, no meaningful order between points. A regular CNN is built for grid shaped image data so it doesn't really fit here. I used a PointNet style architecture instead, since it's built for exactly this. Run the same small network on every point individually, then squash all of them down with max pooling into one fixed size summary of the whole object, no matter how many points came in or what order they were in.
 
 Concretely, a small shared MLP takes each point from 3 numbers up to 256, the same weights applied to every point. Max pooling keeps only the strongest value seen across all 1024 points for each of those 256 features, collapsing everything into one 256 number description of the object. A second smaller MLP turns that into the final 12 numbers.
+![Model internal flow](docs/model_flow_diagram.svg)
 
 ## The centroid thing, my biggest actual improvement
 
@@ -85,6 +91,7 @@ Dimensions also use Smooth L1, but on the log of the size, not the raw meters. O
 Rotation uses Frobenius norm between the two rotation matrices, basically the numerical distance between the 9 numbers in each one. I chose this over the more "correct" geodesic distance, the true angular difference, because geodesic distance's gradient blows up near zero error, which risked destabilizing training right when it should be converging.
 
 Final weights ended up 1.0, 1.0, 4.0. I raised rotation's weight after watching it stall in an early run.
+![Loss function flow](docs/loss_flow_diagram.svg)
 
 Once rotation still hadn't really improved even after fixing the centering issue, I went back and actually tried swapping in geodesic distance directly, using the same numerical safety trick I already had in my metrics code. Same model, same data, only that one line changed. It came out slightly worse, rotation error landed around 113 to 118 degrees instead of 101 to 108. I kept this in the code as an honest negative result instead of pretending I never tried it. It tells me the plateau isn't really about the loss function's precision.
 

@@ -1,0 +1,59 @@
+<svg viewBox="0 0 900 660" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto;">
+  <style>
+    .box { fill: #ffffff; stroke: #000000; stroke-width: 1.5; }
+    .title { font-family: Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 600; fill: #000000; }
+    .subtitle { font-family: Helvetica, Arial, sans-serif; font-size: 12px; fill: #333333; }
+    .arrow { stroke: #000000; stroke-width: 1.5; fill: none; marker-end: url(#arrowhead); }
+    .label { font-family: Helvetica, Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #000000; }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#000000"/>
+    </marker>
+  </defs>
+
+  <rect width="900" height="660" fill="#ffffff"/>
+  <text x="450" y="35" text-anchor="middle" class="label">3D Bounding Box Pipeline</text>
+
+  <rect x="330" y="60" width="240" height="56" class="box"/>
+  <text x="450" y="82" text-anchor="middle" class="title">Raw scene data</text>
+  <text x="450" y="100" text-anchor="middle" class="subtitle">rgb, pc, mask, bbox3d</text>
+
+  <rect x="640" y="240" width="180" height="56" class="box"/>
+  <text x="730" y="262" text-anchor="middle" class="title">geometry.py</text>
+  <text x="730" y="280" text-anchor="middle" class="subtitle">corners &lt;-&gt; box math</text>
+
+  <rect x="330" y="150" width="240" height="56" class="box"/>
+  <text x="450" y="172" text-anchor="middle" class="title">dataset.py</text>
+  <text x="450" y="190" text-anchor="middle" class="subtitle">extract points, sample 1024</text>
+
+  <rect x="330" y="240" width="240" height="56" class="box"/>
+  <text x="450" y="262" text-anchor="middle" class="title">model.py</text>
+  <text x="450" y="280" text-anchor="middle" class="subtitle">center points, encode, predict</text>
+
+  <rect x="330" y="330" width="240" height="56" class="box"/>
+  <text x="450" y="352" text-anchor="middle" class="title">losses.py</text>
+  <text x="450" y="370" text-anchor="middle" class="subtitle">center, dims, rotation loss</text>
+
+  <rect x="330" y="420" width="240" height="56" class="box"/>
+  <text x="450" y="442" text-anchor="middle" class="title">train.py</text>
+  <text x="450" y="460" text-anchor="middle" class="subtitle">100 epochs, Adam optimizer</text>
+
+  <rect x="220" y="520" width="200" height="56" class="box"/>
+  <text x="320" y="542" text-anchor="middle" class="title">evaluate.py</text>
+  <text x="320" y="560" text-anchor="middle" class="subtitle">held-out test metrics</text>
+
+  <rect x="480" y="520" width="200" height="56" class="box"/>
+  <text x="580" y="542" text-anchor="middle" class="title">visualize.py</text>
+  <text x="580" y="560" text-anchor="middle" class="subtitle">pred vs ground truth</text>
+
+  <path d="M450,116 L450,150" class="arrow"/>
+  <path d="M450,206 L450,240" class="arrow"/>
+  <path d="M450,296 L450,330" class="arrow"/>
+  <path d="M450,386 L450,420" class="arrow"/>
+  <path d="M400,476 L340,520" class="arrow"/>
+  <path d="M500,476 L560,520" class="arrow"/>
+
+  <path d="M640,268 L570,176" class="arrow"/>
+  <path d="M640,268 L580,520" class="arrow"/>
+</svg>

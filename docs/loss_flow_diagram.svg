@@ -1,0 +1,93 @@
+<svg viewBox="0 0 1150 520" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto;">
+  <style>
+    .box { fill: #ffffff; stroke: #000000; stroke-width: 1.5; }
+    .title { font-family: Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #000000; }
+    .subtitle { font-family: Helvetica, Arial, sans-serif; font-size: 10.5px; fill: #333333; }
+    .shape { font-family: monospace; font-size: 10.5px; fill: #000000; }
+    .arrow { stroke: #000000; stroke-width: 1.4; fill: none; marker-end: url(#arrowhead); }
+    .label { font-family: Helvetica, Arial, sans-serif; font-size: 19px; font-weight: 700; fill: #000000; }
+    .colhead { font-family: Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 600; fill: #000000; }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,0 L7,3.5 L0,7 Z" fill="#000000"/>
+    </marker>
+  </defs>
+
+  <rect width="1150" height="520" fill="#ffffff"/>
+  <text x="575" y="30" text-anchor="middle" class="label">losses.py -- How BBoxLoss Works</text>
+
+  <!-- column headers -->
+  <text x="215" y="60" text-anchor="middle" class="colhead">CENTER</text>
+  <text x="575" y="60" text-anchor="middle" class="colhead">DIMENSIONS</text>
+  <text x="935" y="60" text-anchor="middle" class="colhead">ROTATION</text>
+
+  <!-- Center column -->
+  <rect x="80" y="75" width="130" height="50" rx="6" class="box"/>
+  <text x="145" y="95" text-anchor="middle" class="title">pred_center</text>
+  <text x="145" y="112" text-anchor="middle" class="shape">(B, 3)</text>
+
+  <rect x="220" y="75" width="130" height="50" rx="6" class="box"/>
+  <text x="285" y="95" text-anchor="middle" class="title">gt_center</text>
+  <text x="285" y="112" text-anchor="middle" class="shape">(B, 3)</text>
+
+  <rect x="140" y="160" width="150" height="60" rx="6" class="box"/>
+  <text x="215" y="182" text-anchor="middle" class="title">Smooth L1</text>
+  <text x="215" y="198" text-anchor="middle" class="subtitle">pred_center vs gt_center</text>
+  <text x="215" y="212" text-anchor="middle" class="shape">center_loss</text>
+
+  <path d="M145,125 L195,160" class="arrow"/>
+  <path d="M285,125 L235,160" class="arrow"/>
+
+  <!-- Dims column -->
+  <rect x="440" y="75" width="150" height="50" rx="6" class="box"/>
+  <text x="515" y="95" text-anchor="middle" class="title">pred_dims_raw</text>
+  <text x="515" y="112" text-anchor="middle" class="shape">(B, 3) log-space</text>
+
+  <rect x="600" y="75" width="150" height="50" rx="6" class="box"/>
+  <text x="675" y="90" text-anchor="middle" class="title">gt_dims</text>
+  <text x="675" y="105" text-anchor="middle" class="subtitle">log() applied first</text>
+  <text x="675" y="119" text-anchor="middle" class="shape">(B, 3)</text>
+
+  <rect x="500" y="160" width="150" height="60" rx="6" class="box"/>
+  <text x="575" y="182" text-anchor="middle" class="title">Smooth L1</text>
+  <text x="575" y="198" text-anchor="middle" class="subtitle">log-space comparison</text>
+  <text x="575" y="212" text-anchor="middle" class="shape">dims_loss</text>
+
+  <path d="M515,125 L555,160" class="arrow"/>
+  <path d="M675,125 L595,160" class="arrow"/>
+
+  <!-- Rotation column -->
+  <rect x="800" y="75" width="140" height="50" rx="6" class="box"/>
+  <text x="870" y="90" text-anchor="middle" class="title">pred_rot_6d</text>
+  <text x="870" y="105" text-anchor="middle" class="subtitle">Gram-Schmidt first</text>
+  <text x="870" y="119" text-anchor="middle" class="shape">-&gt; (B,3,3)</text>
+
+  <rect x="960" y="75" width="140" height="50" rx="6" class="box"/>
+  <text x="1030" y="95" text-anchor="middle" class="title">gt_rot</text>
+  <text x="1030" y="112" text-anchor="middle" class="shape">(B, 3, 3)</text>
+
+  <rect x="855" y="160" width="150" height="60" rx="6" class="box"/>
+  <text x="930" y="182" text-anchor="middle" class="title">Frobenius norm</text>
+  <text x="930" y="198" text-anchor="middle" class="subtitle">matrix distance</text>
+  <text x="930" y="212" text-anchor="middle" class="shape">rot_loss</text>
+
+  <path d="M870,125 L905,160" class="arrow"/>
+  <path d="M1030,125 L960,160" class="arrow"/>
+
+  <!-- Converge to weighted sum -->
+  <path d="M215,220 L520,300" class="arrow"/>
+  <path d="M575,220 L565,300" class="arrow"/>
+  <path d="M930,220 L620,300" class="arrow"/>
+
+  <rect x="400" y="300" width="350" height="70" rx="6" class="box"/>
+  <text x="575" y="325" text-anchor="middle" class="title">weighted sum</text>
+  <text x="575" y="343" text-anchor="middle" class="subtitle">w_center=1.0, w_dims=1.0, w_rot=4.0</text>
+  <text x="575" y="359" text-anchor="middle" class="shape">total = w1*center + w2*dims + w3*rot</text>
+
+  <path d="M575,370 L575,405" class="arrow"/>
+
+  <rect x="425" y="405" width="300" height="56" rx="6" class="box"/>
+  <text x="575" y="427" text-anchor="middle" class="title">total_loss.backward()</text>
+  <text x="575" y="445" text-anchor="middle" class="subtitle">optimizer.step() updates all weights</text>
+</svg>
