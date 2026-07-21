@@ -141,3 +141,42 @@ Rotation is still the clear soft spot here, though less mysterious than it first
 
 I exported the final trained model to ONNX format and checked it gives the exact same output as the original PyTorch model. I tested this at a different batch size than the one I used for export, just to make sure it actually works for any batch size and not just the one I happened to test with. The numbers matched to about 5 decimal places, well within normal floating point differences between two runtimes, not a real discrepancy.
 
+
+## How to run this
+
+Commands below use python3 and pip, matching Linux/Mac. On Windows, use python and pip instead. Any terminal works, this is not tied to a specific editor.
+
+Install dependencies:
+
+    pip install -r requirements.txt --break-system-packages
+
+Note: --break-system-packages is only needed on newer Linux systems. Omit it on Windows or Mac.
+
+Run the unit tests, verifies the geometry math against real data:
+
+    python3 -m pytest tests/ -v
+
+Train from scratch:
+
+    python3 -m src.train
+
+Evaluate the trained model on the held out test set:
+
+    python3 -m src.evaluate
+
+Generate the prediction vs ground truth visualizations:
+
+    python3 -m src.visualize
+
+Export the trained model to ONNX and verify it matches PyTorch's output:
+
+    python3 -m src.export_onnx
+
+Diagnostic scripts used to justify decisions, live in scripts/, not src/:
+
+    python3 -m scripts.inspect_point_counts data/dl_challenge
+    python3 -m scripts.bucket_rotation_by_cubeness
+    python3 -m scripts.check_symmetry_ambiguity
+    python3 -m scripts.visualize_symmetry_aware
+
+Expects the dataset extracted at data/dl_challenge/, one folder per scene containing rgb.jpg, pc.npy, mask.npy, and bbox3d.npy. Not included in this repo, about 2.3GB.
